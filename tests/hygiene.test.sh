@@ -33,6 +33,7 @@ case_ "deny-list hit"                 fail a.txt    "built at AcmeSecretCorp" "a
 case_ "deny-list is case-insensitive" fail a.txt    "ACMESECRETCORP" "acmesecretcorp"
 case_ "deny-list empty is skipped"    pass a.txt    "AcmeSecretCorp" ""
 case_ "image outside docs"            fail src/shot.png "x"
+case_ "root preview.png is allowed"    pass preview.png "x"
 case_ "image in docs"                 pass docs/shot.png "x"
 case_ "env file"                      fail .env     "A=1"
 case_ "ovpn profile"                  fail work.ovpn "client"
