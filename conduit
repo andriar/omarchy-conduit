@@ -126,7 +126,7 @@ cmd_look() { # on|off|status
       [[ ${CONDUIT_NO_OMARCHY:-0} == 1 || $dry == 1 ]] || hyprctl reload >/dev/null 2>&1 || true
       say "look: on" ;;
     off)
-      [[ -f $lnf ]] && grep -qF -- "$look_marker" "$lnf" || { say "look: already off"; return; }
+      if ! { [[ -f $lnf ]] && grep -qF -- "$look_marker" "$lnf"; }; then say "look: already off"; return; fi
       if [[ $dry != 1 ]]; then
         grep -vF -- "$look_marker" "$lnf" > "$lnf.new" || true
         # If that is the backup apart from a trailing newline, put the backup back so the file is exactly as it was.

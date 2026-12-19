@@ -41,6 +41,7 @@ check "uninstall removes the plugin" '[[ ! -d $tmp/plugins/conduit.vpn ]]'
 check "doctor ok" '[[ $("$c" doctor) == ok ]]'
 
 # look: opt-in Hyprland look. Declined by default, exact restore on off.
+# shellcheck disable=SC2034  # sum is read inside the quoted check strings
 hy="$tmp/hypr"; mkdir -p "$hy"; printf -- '-- mine\nhl.config({})' >"$hy/looknfeel.lua"; sum=$(sha256sum "$hy/looknfeel.lua")
 export CONDUIT_HYPR_DIR="$hy" CONDUIT_NO_OMARCHY=1
 check "look asks first and a no changes nothing" '! echo n | "$c" look on >/dev/null 2>&1 && [[ $(sha256sum "$hy/looknfeel.lua") == "$sum" ]]'
