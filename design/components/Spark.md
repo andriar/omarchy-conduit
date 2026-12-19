@@ -1,0 +1,1 @@
+The row-sized chart: 60 × 24 px, a 1.5 px `ink` line over the last 15 minutes with an end dot. On a fault the line stops where replies stopped and a `signal` dotted baseline runs to the end. No grid, no axis; the number under it carries the value. Only on a connected row; a row with no data (connecting, login rejected) shows no chart.

@@ -1,0 +1,1 @@
+The bar icon: a shield outline of 9 × 11 dots at a 4 px pitch (38 × 46 px). Connected = outline and fill in `ink`; idle = outline only, in `dim`; fault = `ink` outline with a red `!` inside (the only red). Tooltip starts with `Conduit · ` and ends with the latency, `idle` or `not responding`.

@@ -1,0 +1,1 @@
+Folders and file types of the `ConduitDot` icon theme: 11 × 11 dots, lit dot r = 3 of an 8 px pitch, unlit 14 %. Plain folder = outline; special folders add a 5 × 5 glyph inside at (3, 4). Home, Trash and the file sheet have their own shapes.

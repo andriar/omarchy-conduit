@@ -1,0 +1,8 @@
+{
+  "base": "https://github.com/andriar",
+  "repos": [
+    { "id": "vpn",    "repo": "omarchy-conduit-vpn",       "kind": "plugin", "plugin": "conduit.vpn",    "title": "Conduit VPN bar widget" },
+    { "id": "tunnel", "repo": "omarchy-conduit-tunnel",    "kind": "plugin", "plugin": "conduit.tunnel", "title": "Conduit Tunnel bar widget" },
+    { "id": "theme",  "repo": "omarchy-conduit-dot-theme", "kind": "theme",  "title": "Conduit Dot theme, icons and wallpapers" }
+  ]
+}

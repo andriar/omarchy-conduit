@@ -1,0 +1,146 @@
+#!/bin/bash
+# conduit: install and update the Conduit family of Omarchy repos (VPN, Tunnel, Dot theme).
+# Registry: repos.json next to this script. Plugins are cloned into the Omarchy plugin
+# directory; the theme is cloned into the Conduit state directory and installed from there.
+#
+# Environment (all optional):
+#   CONDUIT_BASE         where repos are cloned from (default: "base" in repos.json; a local
+#                        directory holding the repos also works)
+#   CONDUIT_PLUGINS_DIR  default ~/.config/omarchy/plugins
+#   CONDUIT_STATE_DIR    default ~/.local/share/omarchy-conduit
+#   CONDUIT_NO_OMARCHY=1 skip every omarchy command (CI, tests)
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+registry="$here/repos.json"
+plugins_dir="${CONDUIT_PLUGINS_DIR:-$HOME/.config/omarchy/plugins}"
+state_dir="${CONDUIT_STATE_DIR:-$HOME/.local/share/omarchy-conduit}"
+base="${CONDUIT_BASE:-$(jq -r .base "$registry")}"
+dry=0
+
+die() { echo "conduit: $*" >&2; exit 1; }
+say() { printf '%s\n' "$*"; }
+run() { if (( dry )); then say "  [dry-run] $*"; else "$@"; fi; }
+omarchy_do() { [[ ${CONDUIT_NO_OMARCHY:-0} == 1 ]] && { say "  (skipped, no omarchy) omarchy $*"; return 0; }; run omarchy "$@"; }
+
+field() { jq -r --arg id "$1" --arg f "$2" '.repos[] | select(.id == $id) | .[$f] // empty' "$registry"; }
+ids() { jq -r '.repos[].id' "$registry"; }
+has_id() { ids | grep -qx -- "$1"; }
+
+url_of() { # id
+  local repo; repo=$(field "$1" repo)
+  if [[ -d $base/$repo ]]; then printf '%s/%s\n' "$base" "$repo"; else printf '%s/%s.git\n' "$base" "$repo"; fi
+}
+dir_of() { # id
+  if [[ $(field "$1" kind) == plugin ]]; then printf '%s/%s\n' "$plugins_dir" "$(field "$1" plugin)"
+  else printf '%s/repos/%s\n' "$state_dir" "$1"; fi
+}
+version_of() { # dir
+  jq -r '.version // empty' "$1/manifest.json" 2>/dev/null || true
+}
+
+cmd_list() {
+  printf '%-8s %-8s %s\n' ID KIND TITLE
+  while read -r id; do printf '%-8s %-8s %s\n' "$id" "$(field "$id" kind)" "$(field "$id" title)"; done < <(ids)
+}
+
+cmd_status() {
+  printf '%-8s %-12s %-9s %s\n' ID STATE VERSION COMMIT
+  while read -r id; do
+    local d state=missing ver="" sha=""; d=$(dir_of "$id")
+    if [[ -d $d/.git ]]; then
+      state=installed; ver=$(version_of "$d"); sha=$(git -C "$d" rev-parse --short HEAD)
+      if git -C "$d" fetch -q origin 2>/dev/null; then
+        local behind; behind=$(git -C "$d" rev-list --count HEAD..'@{u}' 2>/dev/null || echo 0)
+        (( behind > 0 )) && state="behind $behind"
+      fi
+    fi
+    printf '%-8s %-12s %-9s %s\n' "$id" "$state" "${ver:--}" "${sha:--}"
+  done < <(ids)
+}
+
+install_one() { # id
+  local id=$1 kind d url; kind=$(field "$id" kind); d=$(dir_of "$id"); url=$(url_of "$id")
+  say "== $id ($kind)"
+  if [[ -d $d/.git ]]; then say "  already cloned at $d"; else
+    run mkdir -p "$(dirname "$d")"; run git clone --depth 1 -q "$url" "$d"; fi
+  case $kind in
+    plugin)
+      [[ ${CONDUIT_NO_OMARCHY:-0} == 1 || $dry == 1 ]] || omarchy plugin validate "$d" >/dev/null
+      omarchy_do bar put "$(field "$id" plugin)" --section right ;;
+    theme)
+      if (( dry )); then say "  [dry-run] $d/install.sh"
+      elif [[ ${CONDUIT_NO_OMARCHY:-0} == 1 ]]; then NO_APPLY=1 bash "$d/install.sh"
+      else bash "$d/install.sh"; fi ;;
+  esac
+}
+
+update_one() { # id
+  local id=$1 d; d=$(dir_of "$id")
+  [[ -d $d/.git ]] || { say "== $id: not installed, skipping"; return 0; }
+  say "== $id"
+  run git -C "$d" pull --ff-only -q
+  if [[ $(field "$id" kind) == theme ]]; then
+    if (( dry )); then say "  [dry-run] $d/install.sh"
+    elif [[ ${CONDUIT_NO_OMARCHY:-0} == 1 ]]; then NO_APPLY=1 bash "$d/install.sh"
+    else bash "$d/install.sh"; fi
+  fi
+}
+
+cmd_uninstall() { # id (plugins and theme files only; the theme keeps Omarchy's other themes untouched)
+  local id=$1 d; d=$(dir_of "$id")
+  [[ -d $d ]] || { say "== $id: not installed"; return 0; }
+  say "== $id"
+  case $(field "$id" kind) in
+    plugin) omarchy_do bar remove "$(field "$id" plugin)"; run rm -rf "$d" ;;
+    theme)
+      say "  switch theme first if it is active: omarchy theme set \"<other theme>\""
+      run rm -rf "$HOME/.config/omarchy/themes/conduit-dot" "$HOME/.config/omarchy/icons/conduit-dot" \
+        "$HOME/.local/share/icons/ConduitDot" "$HOME/.config/omarchy/hooks/theme-set.d/20-conduit-dot-icons" "$d" ;;
+  esac
+}
+
+cmd_doctor() {
+  local bad=0
+  for t in git jq; do command -v "$t" >/dev/null || { say "missing: $t"; bad=1; }; done
+  [[ ${CONDUIT_NO_OMARCHY:-0} == 1 ]] || command -v omarchy >/dev/null || { say "missing: omarchy"; bad=1; }
+  jq -e . "$registry" >/dev/null || { say "repos.json is not valid JSON"; bad=1; }
+  (( bad )) && exit 1; say "ok"
+}
+
+usage() { cat <<'USAGE'
+Usage: conduit [--dry-run] <command> [id...]
+
+  list                 show the repos in the family
+  status               installed / behind / missing, with version and commit
+  install [id...|all]  clone and install (default: all)
+  update  [id...|all]  git pull; the theme is re-installed
+  uninstall <id...>    remove a plugin or the theme files
+  doctor               check the tools this script needs
+  design               print where the design system documents are
+USAGE
+}
+
+targets() { # args -> ids
+  if [[ $# -eq 0 || $1 == all ]]; then ids; return; fi
+  printf '%s\n' "$@"
+}
+validate_ids() {
+  [[ $# -eq 0 || $1 == all ]] && return 0
+  local a; for a in "$@"; do has_id "$a" || die "unknown id '$a' (try: conduit list)"; done
+}
+
+[[ ${1:-} == --dry-run ]] && { dry=1; shift; }
+cmd=${1:-}; shift || true
+case $cmd in install|update|uninstall) validate_ids "$@" ;; esac
+case $cmd in
+  list) cmd_list ;;
+  status) cmd_status ;;
+  install) while read -r i; do install_one "$i"; done < <(targets "$@") ;;
+  update) while read -r i; do update_one "$i"; done < <(targets "$@") ;;
+  uninstall) [[ $# -gt 0 ]] || die "uninstall needs at least one id"; while read -r i; do cmd_uninstall "$i"; done < <(targets "$@") ;;
+  doctor) cmd_doctor ;;
+  design) say "$here/design/FOUNDATION.md"; say "$here/design/tokens.json"; say "$here/docs/PLUGIN-RULES.md" ;;
+  ""|-h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac
