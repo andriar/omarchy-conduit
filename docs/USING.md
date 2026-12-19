@@ -28,3 +28,10 @@ The kit is pinned by `ui.lock` (a version number plus the file list). Changing a
 ### Sony Headphones
 
 `./conduit install sony` adds the widget; it also needs the `sonyeq` command (`pipx install git+https://github.com/andriar/sony-headphones-linux`) and a paired Sony headset. Close the phone app while you use it: the headset takes one control client at a time.
+
+## The window look (optional)
+
+`./conduit look on` gives Hyprland the Conduit Dot window look: 4/8 px gaps, a 1 px border, square corners and short ease-out motion (`look/hyprland.lua`).
+It asks first, copies one file to `~/.config/hypr/conduit-look.lua` and adds one line to `~/.config/hypr/looknfeel.lua` (a backup stays next to it).
+`./conduit look off` removes both and puts the file back exactly as it was. `./conduit look status` tells you which it is.
+It lives here and not in the theme because Omarchy drops `*.lua` from themes installed from a repository, for good reason.

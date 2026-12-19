@@ -40,4 +40,15 @@ check "update pulls the new version" '[[ $(jq -r .version "$tmp/plugins/conduit.
 check "uninstall removes the plugin" '[[ ! -d $tmp/plugins/conduit.vpn ]]'
 check "doctor ok" '[[ $("$c" doctor) == ok ]]'
 
+# look: opt-in Hyprland look. Declined by default, exact restore on off.
+hy="$tmp/hypr"; mkdir -p "$hy"; printf -- '-- mine\nhl.config({})' >"$hy/looknfeel.lua"; sum=$(sha256sum "$hy/looknfeel.lua")
+export CONDUIT_HYPR_DIR="$hy" CONDUIT_NO_OMARCHY=1
+check "look asks first and a no changes nothing" '! echo n | "$c" look on >/dev/null 2>&1 && [[ $(sha256sum "$hy/looknfeel.lua") == "$sum" ]]'
+"$c" --yes look on >/dev/null 2>&1
+check "look on copies the file and adds one line" '[[ -f $hy/conduit-look.lua && $(grep -c "conduit:look" "$hy/looknfeel.lua") == 1 ]]'
+"$c" --yes look on >/dev/null 2>&1
+check "look on twice adds no second line" '[[ $(grep -c "conduit:look" "$hy/looknfeel.lua") == 1 ]]'
+"$c" look off >/dev/null 2>&1
+check "look off restores looknfeel.lua exactly" '[[ ! -f $hy/conduit-look.lua && $(sha256sum "$hy/looknfeel.lua") == "$sum" ]]'
+
 echo "conduit tests: $pass passed, $fail failed"; [[ $fail -eq 0 ]]
