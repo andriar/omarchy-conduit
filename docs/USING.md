@@ -11,7 +11,7 @@
 
 ## Widgets
 
-The plugins read their colours from the active Omarchy theme, so they follow any theme; they look intended under Conduit Dot. Open the popup with the bar icon, or `omarchy-shell conduit.vpn toggle`, `omarchy-shell conduit.tunnel toggle` or `omarchy-shell conduit.sony-headphones toggle`.
+The plugins read their colours from the active Omarchy theme, so they follow any theme; they look intended under Conduit Dot. Open the popup with the bar icon, or `omarchy-shell io.github.andriar.conduit-vpn toggle` (and the same with `-tunnel` or `-sony-headphones`).
 
 After updating a plugin, restart the shell (`omarchy-restart-shell`): hot reload of plugin changes is not reliable.
 

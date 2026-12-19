@@ -26,18 +26,18 @@ check "list shows 4 repos" '[[ $("$c" list | wc -l) -eq 5 ]]'
 check "dry-run installs nothing" '"$c" --dry-run install >/dev/null && [[ ! -e $tmp/plugins ]]'
 check "unknown id fails" '! "$c" install nope 2>/dev/null'
 "$c" install >/dev/null 2>&1
-check "plugin vpn cloned" '[[ -d $tmp/plugins/conduit.vpn/.git ]]'
-check "plugin tunnel cloned" '[[ -d $tmp/plugins/conduit.tunnel/.git ]]'
-check "plugin sony cloned" '[[ -d $tmp/plugins/conduit.sony-headphones/.git ]]'
+check "plugin vpn cloned" '[[ -d $tmp/plugins/io.github.andriar.conduit-vpn/.git ]]'
+check "plugin tunnel cloned" '[[ -d $tmp/plugins/io.github.andriar.conduit-tunnel/.git ]]'
+check "plugin sony cloned" '[[ -d $tmp/plugins/io.github.andriar.conduit-sony-headphones/.git ]]'
 check "theme cloned and installed without applying" '[[ -f $tmp/theme-installed-1 ]]'
 check "status reports installed" 'grep -Eq "vpn +installed +1.0.0" <<<"$("$c" status)"'
 check "install is idempotent" '"$c" install vpn >/dev/null 2>&1'
 (cd "$tmp/up/omarchy-conduit-vpn" && echo '{"version":"1.1.0"}' >manifest.json && git -c user.name=t -c user.email=t@t commit -q -am bump)
 check "status sees an update" 'grep -Eq "vpn +behind 1" <<<"$("$c" status)"'
 "$c" update vpn >/dev/null 2>&1
-check "update pulls the new version" '[[ $(jq -r .version "$tmp/plugins/conduit.vpn/manifest.json") == 1.1.0 ]]'
+check "update pulls the new version" '[[ $(jq -r .version "$tmp/plugins/io.github.andriar.conduit-vpn/manifest.json") == 1.1.0 ]]'
 "$c" uninstall vpn >/dev/null 2>&1
-check "uninstall removes the plugin" '[[ ! -d $tmp/plugins/conduit.vpn ]]'
+check "uninstall removes the plugin" '[[ ! -d $tmp/plugins/io.github.andriar.conduit-vpn ]]'
 check "doctor ok" '[[ $("$c" doctor) == ok ]]'
 
 # look: opt-in Hyprland look. Declined by default, exact restore on off.
