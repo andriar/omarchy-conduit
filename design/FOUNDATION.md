@@ -54,6 +54,10 @@ Drawn from a 5 × 7 dot font at the 8 px hero pitch (88 × 56 px for two digits)
 | Field | Single-line input, radius 12, `ink` tint 7 % (hover 10 %, focus 12 %) with a 1 px `ink` ring only while focused. |
 | Stat card | Radius 16, `ink` tint 6 %, no border. |
 | Range capsule | Pill track `ink` 6 %; the selected pill is `ink` 20 %. |
+| Slider | A value on a line of dots, one dot per step. Unipolar or bipolar (zero dot larger). Snaps in whole steps, one write on release. |
+| Equalizer columns | 5 to 10 dot columns, −10 to +10, drawn from the zero row. The curve reads at a glance. |
+| Segmented | One of 2 to 4 options on a track; the selected pill slides in 140 ms. Range, mode and preset pickers. |
+| Battery | Dot numeral plus ten-dot gauge. Charging blinks the next dot; low turns the dots into rings, never red. |
 | Folder and file icons | 11 × 11 dots, `ink` on transparent. See Places. |
 | ListRow | A VPN: LED, name, subtitle, spark, switch. Tap the row for detail. |
 | BarGlyph | 9 × 11 dot shield outline in the bar: filled when connected, dim outline when idle, a red `!` inside on a fault. |
@@ -163,3 +167,18 @@ The `Conduit Dot` Omarchy icon set redraws every app icon as a dot icon on a `su
 ## Omarchy theme
 
 The theme ships a palette and a `shell.toml` so the chrome follows this system: filled controls (normal 8 %, hover 14 %, focus 12 % + 1 px ring at 70 %, selected 18 %), a 1 px popup frame at 12 % white, popup padding 18, row gap 10, base font 13. Only `red` (#d71921) is saturated; the other accents are desaturated greys. A theme hook keeps the ConduitDot icon theme, because Omarchy resets icons to Adwaita on each switch.
+
+## Sliders, equalizer and mode pickers (Sony Headphones)
+
+The Sony Headphones widget needs four controls the VPN and Tunnel widgets do not have. This is how each maps to the kit:
+
+| Need in the widget | Component | Notes |
+|---|---|---|
+| Ambient level 0 to 20 | Slider, unipolar | value shown right, written on release |
+| Equalizer band −10 to +10 dB | Slider, bipolar (list) or Equalizer columns | columns when there are 5 to 10 bands and the popup is wide enough |
+| Noise control: Off, Noise canceling, Ambient | Segmented | long label widens its cell |
+| Equalizer preset | Segmented | moving a band switches to Custom |
+| Voice focus, Speak to chat | Switch | as everywhere |
+| Battery | Battery | in the popup header, text in the tooltip |
+
+Rules that carry over: values are read as numbers next to the control; dots move in whole steps and never ease; the headset gets one write per gesture; focus is a 2 px `ink` ring; nothing is red unless something is broken.

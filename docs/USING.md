@@ -11,7 +11,7 @@
 
 ## Widgets
 
-Both plugins read their colours from the active Omarchy theme, so they follow any theme; they look intended under Conduit Dot. Open the popup with the bar icon, or `omarchy-shell conduit.vpn toggle` / `omarchy-shell conduit.tunnel toggle`.
+The plugins read their colours from the active Omarchy theme, so they follow any theme; they look intended under Conduit Dot. Open the popup with the bar icon, or `omarchy-shell conduit.vpn toggle`, `omarchy-shell conduit.tunnel toggle` or `omarchy-shell conduit.sony-headphones toggle`.
 
 After updating a plugin, restart the shell (`omarchy-restart-shell`): hot reload of plugin changes is not reliable.
 
@@ -24,3 +24,7 @@ After updating a plugin, restart the shell (`omarchy-restart-shell`): hot reload
 ## Keeping the kit in sync
 
 The kit is pinned by `ui.lock` (a version number plus the file list). Changing any `Conduit*.qml` in the VPN repo means bumping the version with `scripts/ui-lock.sh <n>`; the other repos then run `scripts/sync-ui.sh`. The current kit is version 4: ConduitButton (pill), ConduitSwitch, ConduitField, ConduitStatusLED, ConduitDotMatrix, ConduitDotNumeral, ConduitDotIcon, plus `Glyphs.js`.
+
+### Sony Headphones
+
+`./conduit install sony` adds the widget; it also needs the `sonyeq` command (`pipx install git+https://github.com/andriar/sony-headphones-linux`) and a paired Sony headset. Close the phone app while you use it: the headset takes one control client at a time.
