@@ -108,6 +108,37 @@ cmd_doctor() {
   (( bad )) && exit 1; say "ok"
 }
 
+# --- look: the opt-in Hyprland window look (gaps, hairline border, short motion) ---
+hypr_dir() { printf '%s' "${CONDUIT_HYPR_DIR:-$HOME/.config/hypr}"; }
+look_marker='-- conduit:look'
+cmd_look() { # on|off|status
+  local h; h=$(hypr_dir); local lnf=$h/looknfeel.lua dst=$h/conduit-look.lua line="require(\"hypr.conduit-look\") $look_marker"
+  case ${1:-status} in
+    status) if [[ -f $lnf ]] && grep -qF -- "$look_marker" "$lnf"; then say "look: on ($dst)"; else say "look: off"; fi ;;
+    on)
+      [[ -f $lnf ]] || die "no $lnf; is this an Omarchy 4 Hyprland config?"
+      grep -qF -- "$look_marker" "$lnf" && { say "look: already on"; return; }
+      say "This will:"; say "  copy   $here/look/hyprland.lua  ->  $dst"
+      say "  append one line to $lnf (a backup is kept as looknfeel.lua.conduit-bak)"
+      if [[ ${yes:-0} != 1 && $dry != 1 ]]; then read -r -p "Go ahead? [y/N] " a; [[ $a == y || $a == Y ]] || die "cancelled"; fi
+      run cp -n "$lnf" "$lnf.conduit-bak"; run cp "$here/look/hyprland.lua" "$dst"
+      [[ $dry == 1 ]] || { [[ -z $(tail -c1 "$lnf") ]] || echo >> "$lnf"; printf '%s\n' "$line" >> "$lnf"; }
+      [[ ${CONDUIT_NO_OMARCHY:-0} == 1 || $dry == 1 ]] || hyprctl reload >/dev/null 2>&1 || true
+      say "look: on" ;;
+    off)
+      if ! { [[ -f $lnf ]] && grep -qF -- "$look_marker" "$lnf"; }; then say "look: already off"; return; fi
+      if [[ $dry != 1 ]]; then
+        grep -vF -- "$look_marker" "$lnf" > "$lnf.new" || true
+        # If that is the backup apart from a trailing newline, put the backup back so the file is exactly as it was.
+        if [[ -f $lnf.conduit-bak && $(cat "$lnf.new") == "$(cat "$lnf.conduit-bak")" ]]; then mv "$lnf.conduit-bak" "$lnf"; rm -f "$lnf.new"; else mv "$lnf.new" "$lnf"; fi
+      fi
+      run rm -f "$dst"
+      [[ ${CONDUIT_NO_OMARCHY:-0} == 1 || $dry == 1 ]] || hyprctl reload >/dev/null 2>&1 || true
+      say "look: off" ;;
+    *) die "look takes on, off or status" ;;
+  esac
+}
+
 usage() { cat <<'USAGE'
 Usage: conduit [--dry-run] <command> [id...]
 
@@ -116,6 +147,7 @@ Usage: conduit [--dry-run] <command> [id...]
   install [id...|all]  clone and install (default: all)
   update  [id...|all]  git pull; the theme is re-installed
   uninstall <id...>    remove a plugin or the theme files
+  look on|off|status   opt-in Hyprland window look (asks first; --yes skips the question)
   doctor               check the tools this script needs
   design               print where the design system documents are
 USAGE
@@ -130,7 +162,7 @@ validate_ids() {
   local a; for a in "$@"; do has_id "$a" || die "unknown id '$a' (try: conduit list)"; done
 }
 
-[[ ${1:-} == --dry-run ]] && { dry=1; shift; }
+yes=0; while [[ ${1:-} == --dry-run || ${1:-} == --yes ]]; do [[ $1 == --dry-run ]] && dry=1 || yes=1; shift; done
 cmd=${1:-}; shift || true
 case $cmd in install|update|uninstall) validate_ids "$@" ;; esac
 case $cmd in
@@ -139,6 +171,7 @@ case $cmd in
   install) while read -r i; do install_one "$i"; done < <(targets "$@") ;;
   update) while read -r i; do update_one "$i"; done < <(targets "$@") ;;
   uninstall) [[ $# -gt 0 ]] || die "uninstall needs at least one id"; while read -r i; do cmd_uninstall "$i"; done < <(targets "$@") ;;
+  look) cmd_look "$@" ;;
   doctor) cmd_doctor ;;
   design) say "$here/design/FOUNDATION.md"; say "$here/design/tokens.json"; say "$here/docs/PLUGIN-RULES.md" ;;
   ""|-h|--help|help) usage ;;
