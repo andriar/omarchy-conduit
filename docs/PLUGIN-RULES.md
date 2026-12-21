@@ -2,7 +2,7 @@
 
 Conduit is a small family of Omarchy bar widgets (VPN today, SSH tunnels next). This page is what makes them look and behave like one thing. Follow it in every Conduit plugin.
 
-**Conduit Dot** is the foundation: the **dot is the signature**, and **precision is kept where a value is read**. Numerals, icons, the status light and the texture of the chart are made of dots. The chart line, the axes and all running text are exact vector shapes and normal type. The full design system (tokens, components, mock-ups, 100 dot icons, motion) lives in the design files; this page is the part that has to hold in code.
+**Conduit Dot** is the foundation: the **dot is the signature**, and **precision is kept where a value is read**. Numerals, icons, the status light and the texture of the chart are made of dots. The chart line, the axes and all running text are exact vector shapes and normal type. The full design system (tokens, components, mock-ups, 100 dot icons, motion) lives in the [design system repo](https://github.com/andriar/conduit-design-system); this page is the part that has to hold in code.
 
 ## Principles
 

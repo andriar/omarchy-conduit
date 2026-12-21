@@ -18,7 +18,7 @@ After updating a plugin, restart the shell (`omarchy-restart-shell`): hot reload
 ## Adding a new Conduit repo
 
 1. Build the plugin following `docs/PLUGIN-RULES.md`. Copy the shared kit (`Conduit*.qml`, `Glyphs.js`, `ui.lock`) from the VPN repo with its `scripts/sync-ui.sh`.
-2. Use only tokens from `design/tokens.json`; one solid element per view; no outlines except the focus ring.
+2. Use only tokens from [`tokens.json`](https://github.com/andriar/conduit-design-system/blob/main/tokens.json) in the design system repo; one solid element per view; no outlines except the focus ring.
 3. Add the repo to `repos.json` and run `bash tests/conduit.test.sh`.
 
 ## Keeping the kit in sync
