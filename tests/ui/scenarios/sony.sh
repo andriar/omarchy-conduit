@@ -28,7 +28,7 @@ scenario() {
   shot cursor-released
   n=$(ran "sony set "); key Up; key Up; key Up; key Up; key Left; sleep 1
   called "Up leaves the equalizer and Left changes the mode above" "sony --json anc "
-  [[ $(ran "sony set ") -eq $n ]] && ok "no band is written after letting go" || bad "no band is written after letting go"
+  if [[ $(ran "sony set ") -eq $n ]]; then ok "no band is written after letting go"; else bad "no band is written after letting go"; fi
   shot cursor-end
   key Escape; echo nc > "$T/state/mode"
   changes "reopening reads the headset again" open
