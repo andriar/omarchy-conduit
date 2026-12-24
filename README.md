@@ -4,7 +4,7 @@ The Conduit family for the Omarchy desktop: bar widgets and a theme that share o
 
 This repo holds two things:
 
-1. **The design system.** Foundation, rules, tokens and component specs, in `design/` and `docs/`.
+1. **Plugin rules and docs.** How to build a Conduit plugin, in `docs/`. The design system itself (foundation, rules, tokens, component specs and previews) is in its own repo: [conduit-design-system](https://github.com/andriar/conduit-design-system).
 2. **The mapper.** `./conduit` installs and updates the other Conduit repos.
 
 | Repo | What it is |
@@ -30,11 +30,11 @@ Plugins are cloned into `~/.config/omarchy/plugins/` and put on the right side o
 
 ## The design system
 
-Read in this order:
+The design system is its own repository: [andriar/conduit-design-system](https://github.com/andriar/conduit-design-system). Read in this order:
 
-1. [`design/FOUNDATION.md`](design/FOUNDATION.md): principles, colour roles, dots and charts, components, views, motion, accessibility, copy.
-2. [`design/tokens.json`](design/tokens.json): colour, spacing, radius, timing and state tokens.
-3. [`design/components/`](design/components): one short spec per component (Controls, DotNumeral, LatencyChart, StatusLED, Spark, ListRow, BarGlyph, Icons, Places, Theme, Interaction).
+1. [`FOUNDATION.md`](https://github.com/andriar/conduit-design-system/blob/main/FOUNDATION.md): principles, colour roles, dots and charts, components, views, motion, accessibility, copy.
+2. [`tokens.json`](https://github.com/andriar/conduit-design-system/blob/main/tokens.json): colour, spacing, radius, timing and state tokens.
+3. [`components/`](https://github.com/andriar/conduit-design-system/tree/main/components): one short spec and one browser preview per component.
 4. [`docs/PLUGIN-RULES.md`](docs/PLUGIN-RULES.md): how to build a Conduit plugin (security rules, the shared UI kit and its pinned `ui.lock`).
 5. [`docs/USING.md`](docs/USING.md): using the theme, adding a new Conduit repo, keeping the kit in sync.
 

@@ -2,7 +2,7 @@
 -- and adds one line to ~/.config/hypr/looknfeel.lua. `conduit look off` removes both.
 -- Colours are not set here: the theme already derives the border colours from colors.toml.
 --
--- Philosophy (design/FOUNDATION.md): precision, surfaces not outlines, motion in short whole ticks.
+-- Philosophy (conduit-design-system, FOUNDATION.md): precision, surfaces not outlines, motion in short whole ticks.
 --   gaps      small and even, so windows read as tiles on one grid
 --   border    1 px hairline; the focused window is the only bright one
 --   rounding  0: a window is a rectangle, not a pill

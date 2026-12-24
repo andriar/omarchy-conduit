@@ -149,7 +149,7 @@ Usage: conduit [--dry-run] <command> [id...]
   uninstall <id...>    remove a plugin or the theme files
   look on|off|status   opt-in Hyprland window look (asks first; --yes skips the question)
   doctor               check the tools this script needs
-  design               print where the design system documents are
+  design               print where the design system and the plugin rules are
 USAGE
 }
 
@@ -173,7 +173,7 @@ case $cmd in
   uninstall) [[ $# -gt 0 ]] || die "uninstall needs at least one id"; while read -r i; do cmd_uninstall "$i"; done < <(targets "$@") ;;
   look) cmd_look "$@" ;;
   doctor) cmd_doctor ;;
-  design) say "$here/design/FOUNDATION.md"; say "$here/design/tokens.json"; say "$here/docs/PLUGIN-RULES.md" ;;
+  design) say "https://github.com/andriar/conduit-design-system"; say "$here/docs/PLUGIN-RULES.md" ;;
   ""|-h|--help|help) usage ;;
   *) usage >&2; exit 2 ;;
 esac
