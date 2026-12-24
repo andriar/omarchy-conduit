@@ -12,6 +12,7 @@ This repo holds two things:
 | [omarchy-conduit-vpn](https://github.com/andriar/omarchy-conduit-vpn) | VPN bar widget with latency chart, history and auto-reconnect |
 | [omarchy-conduit-tunnel](https://github.com/andriar/omarchy-conduit-tunnel) | SSH tunnel bar widget |
 | [omarchy-conduit-sony-headphones](https://github.com/andriar/omarchy-conduit-sony-headphones) | Sony headphones bar widget: battery, noise control, equalizer (needs `sonyeq`) |
+| [omarchy-conduit-docker](https://github.com/andriar/omarchy-conduit-docker) | Docker bar widget: containers by Compose project, start and stop |
 | omarchy-conduit-dot-theme | Omarchy theme, app icon set, folder icon theme, wallpapers |
 
 ## Quick start
@@ -19,7 +20,7 @@ This repo holds two things:
     git clone https://github.com/andriar/omarchy-conduit.git
     cd omarchy-conduit
     ./conduit doctor          # needs git and jq (and omarchy)
-    ./conduit install         # VPN, Tunnel, Sony Headphones and the theme
+    ./conduit install         # VPN, Tunnel, Sony Headphones, Docker and the theme
     ./conduit status          # installed, behind, missing
     ./conduit update          # pull everything, re-install the theme
 
@@ -43,5 +44,6 @@ The six rules in one breath: the dot is the signature; precision where a value i
 
     bash tests/conduit.test.sh    # offline: clones from temporary local repos
     shellcheck conduit
+    tests/ui/run.sh all           # popup tests on a private headless display, see tests/ui/README.md
 
 Add a repo to the family by adding an entry to `repos.json` (`id`, `repo`, `kind` = `plugin` or `theme`, and `plugin` for plugins). A `theme` repo must have an `install.sh` at its root that honours `NO_APPLY=1`.

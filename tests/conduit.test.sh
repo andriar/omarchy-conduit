@@ -9,9 +9,9 @@ ok() { pass=$((pass+1)); }
 bad() { fail=$((fail+1)); echo "FAIL: $*"; }
 check() { if eval "$2"; then ok; else bad "$1"; fi; }
 
-# Four fake upstream repos, laid out as the registry expects them.
+# Fake upstream repos, laid out as the registry expects them.
 mkdir -p "$tmp/up"
-for r in omarchy-conduit-vpn omarchy-conduit-tunnel omarchy-conduit-sony-headphones; do
+for r in omarchy-conduit-vpn omarchy-conduit-tunnel omarchy-conduit-sony-headphones omarchy-conduit-docker; do
   mkdir "$tmp/up/$r"; (cd "$tmp/up/$r" && git init -q -b main && echo '{"version":"1.0.0"}' >manifest.json && git add -A \
     && git -c user.name=t -c user.email=t@t commit -q -m init)
 done
@@ -22,13 +22,14 @@ mkdir "$tmp/up/omarchy-conduit-dot-theme"
 export CONDUIT_BASE="$tmp/up" CONDUIT_PLUGINS_DIR="$tmp/plugins" CONDUIT_STATE_DIR="$tmp/state" CONDUIT_NO_OMARCHY=1
 c="$here/conduit"
 
-check "list shows 4 repos" '[[ $("$c" list | wc -l) -eq 5 ]]'
+check "list shows 5 repos" '[[ $("$c" list | wc -l) -eq 6 ]]'
 check "dry-run installs nothing" '"$c" --dry-run install >/dev/null && [[ ! -e $tmp/plugins ]]'
 check "unknown id fails" '! "$c" install nope 2>/dev/null'
 "$c" install >/dev/null 2>&1
 check "plugin vpn cloned" '[[ -d $tmp/plugins/io.github.andriar.conduit-vpn/.git ]]'
 check "plugin tunnel cloned" '[[ -d $tmp/plugins/io.github.andriar.conduit-tunnel/.git ]]'
 check "plugin sony cloned" '[[ -d $tmp/plugins/io.github.andriar.conduit-sony-headphones/.git ]]'
+check "plugin docker cloned" '[[ -d $tmp/plugins/io.github.andriar.conduit-docker/.git ]]'
 check "theme cloned and installed without applying" '[[ -f $tmp/theme-installed-1 ]]'
 check "status reports installed" 'grep -Eq "vpn +installed +1.0.0" <<<"$("$c" status)"'
 check "install is idempotent" '"$c" install vpn >/dev/null 2>&1'
