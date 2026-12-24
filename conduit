@@ -1,5 +1,5 @@
 #!/bin/bash
-# conduit: install and update the Conduit family of Omarchy repos (VPN, Tunnel, Sony Headphones, Dot theme).
+# conduit: install and update the Conduit family of Omarchy repos (VPN, Tunnel, Sony Headphones, Docker, Dot theme).
 # Registry: repos.json next to this script. Plugins are cloned into the Omarchy plugin
 # directory; the theme is cloned into the Conduit state directory and installed from there.
 #

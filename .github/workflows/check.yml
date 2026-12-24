@@ -24,6 +24,8 @@ jobs:
       - run: jq -e . repos.json >/dev/null
       - run: bash tests/conduit.test.sh
       - run: bash tests/hygiene.test.sh
+      # The popup tests need an Omarchy machine, so CI only lints them.
+      - run: shellcheck tests/ui/run.sh tests/ui/session.sh tests/ui/scenarios/*.sh
 
   hygiene:
     runs-on: ubuntu-latest

@@ -23,6 +23,13 @@
       "title": "Conduit Sony Headphones bar widget"
     },
     {
+      "id": "docker",
+      "repo": "omarchy-conduit-docker",
+      "kind": "plugin",
+      "plugin": "io.github.andriar.conduit-docker",
+      "title": "Conduit Docker bar widget"
+    },
+    {
       "id": "theme",
       "repo": "omarchy-conduit-dot-theme",
       "kind": "theme",
