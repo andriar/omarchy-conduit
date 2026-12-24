@@ -35,8 +35,8 @@ bad() { fail=$((fail+1)); echo "  FAIL $1"; shot "FAIL-$fail"; }
 open()  { ipc open; sleep 1.5; }
 key()   { wtype -s 300 -k "$1" -s 100; sleep 0.6; }
 type_() { wtype -s 300 "$1" -s 100; sleep 0.6; }
-# The top half of the screen: the bar widget and its popup.
-grab() { grim -g "0,0 1000x350" "$1"; }
+# The whole screen: the bar widget and a popup of up to 552px.
+grab() { grim -g "0,0 1000x700" "$1"; }
 shot() { [[ -z $SHOTS ]] || grab "$SHOTS/$NAME-$1.png"; }
 ran() { grep -c -- "^$1" "$CALLS" || true; }
 # ran_again "label" PREFIX COUNT_BEFORE: exactly one more call that starts with PREFIX.
